@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="content">
+    <h2>{{ 'Редактировать' if edit_mode else 'Добавить ссылку' }}</h2>
+
+    <form method="POST" action="{{ url_for('add_link_route') if not edit_mode else url_for('edit_link', link_id=link.id) }}">
+        <div class="form-group">
+            <label for="url">URL *</label>
+            <input type="url" id="url" name="url" value="{{ link.url if edit_mode else '' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="title">Название</label>
+            <input type="text" id="title" name="title" value="{{ link.title if edit_mode else '' }}">
+        </div>
+
+        <div class="form-group">
+            <label for="description">Описание</label>
+            <textarea id="description" name="description" rows="4">{{ link.description if edit_mode else '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="category_id">Категория</label>
+            <select id="category_id" name="category_id" required>
+                <option value="">Выберите категорию</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if edit_mode and link.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="tags">Теги (через запятую, например: #react, #javascript)</label>
+            <input type="text" id="tags" name="tags" value="{% if edit_mode %}{{ link.current_tags }}{% endif %}" placeholder="#frontend, #видео, #статья">
+        </div>
+
+        <input type="submit" value="{{ 'Обновить' if edit_mode else 'Добавить' }}">
+    </form>
+</div>
+{% endblock %}

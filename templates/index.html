@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <aside class="sidebar">
+        <h3>Категории</h3>
+        <ul class="category-list">
+            {% for cat in categories %}
+                <li>
+                    {{ cat.name }}
+                    <button class="delete-btn" data-id="{{ cat.id }}" data-type="категорию">🗑️</button>
+                </li>
+            {% endfor %}
+        </ul>
+        <form method="POST" action="{{ url_for('add_category_route') }}">
+            <input type="text" name="name" placeholder="Новая категория" required>
+            <input type="submit" value="Добавить">
+        </form>
+
+        <h3>Теги</h3>
+        <ul class="tag-list">
+            {% for tag in tags %}
+                <li>
+                    #{{ tag.name }}
+                    <button class="delete-btn" data-id="{{ tag.id }}" data-type="тег">🗑️</button>
+                </li>
+            {% endfor %}
+        </ul>
+        <form method="POST" action="{{ url_for('add_tag_route') }}">
+            <input type="text" name="name" placeholder="#новый_тег" required>
+            <input type="submit" value="Добавить">
+        </form>
+
+        <h3>Объединить теги</h3>
+        <form method="POST" action="{{ url_for('merge_tags_route') }}">
+            <input type="text" name="from_tag" placeholder="Откуда (без #)" required>
+            <input type="text" name="to_tag" placeholder="Куда (без #)" required>
+            <input type="submit" value="Объединить">
+        </form>
+    </aside>
+
+    <section class="content">
+        <h2>Ваши закладки</h2>
+
+        <form id="filter-form" class="filter-section">
+            <input type="text" name="search" placeholder="Поиск по названию/описанию" value="{{ request.args.get('search', '') }}">
+            <select name="category_id">
+                <option value="">Все категории</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if request.args.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+            <select name="tag_id" multiple size="3">
+                {% for tag in tags %}
+                    <option value="{{ tag.id }}" {% if tag.id in request.args.getlist('tag_id') %}selected{% endif %}>{{ '#' + tag.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Фильтровать</button>
+        </form>
+
+        <div class="links">
+            {% if links %}
+                {% for link in links %}
+                    <div class="link-item">
+                        <h3><a href="{{ link.url }}" target="_blank">{{ link.title or link.url }}</a></h3>
+                        {% if link.description %}
+                            <p>{{ link.description }}</p>
+                        {% endif %}
+                        <p><small>Добавлено: {{ link.added_at }}</small></p>
+                        <p>Категория: <strong>{{ link.category_name }}</strong></p>
+                        <div class="tags">
+                            {% for tag in link.tags %}
+                                <span>#{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                        <p>
+                            <a href="{{ url_for('edit_link', link_id=link.id) }}">✎ Редактировать</a> |
+                            <a href="{{ url_for('delete_link_route', link_id=link.id) }}" onclick="return confirm('Удалить?')">🗑️ Удалить</a> |
+                            <a href="{{ url_for('open_link', link_id=link.id) }}">🚀 Открыть</a>
+                        </p>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>Нет закладок. <a href="{{ url_for('add_link_route') }}">Добавить первую</a>.</p>
+            {% endif %}
+        </div>
+
+        <div style="margin-top: 2rem;">
+            <a href="{{ url_for('export_json') }}">📥 Экспорт в JSON</a> |
+            <a href="{{ url_for('export_csv') }}">📥 Экспорт в CSV</a>
+        </div>
+    </section>
+</div>
+{% endblock %}
